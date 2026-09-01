@@ -9,13 +9,14 @@ class LLMClient:
         )
 
 
-    def generate(self, prompt: str) ->str:
+    def generate_structured(self, prompt: str, response_schema):
         response = self.client.models.generate_content(
-            model = "gemini-3.6-flash",
-            contents = prompt
+            model = "gemini-3.5-flash-lite",
+            contents = prompt,
+            config = {
+                "response_mime_type": "application/json",
+                "response_schema": response_schema
+            },
         )
 
-        if response.text is None:
-            raise RuntimeError("Gemini returned an empty response")
-
-        return response.text
+        return response.parsed
