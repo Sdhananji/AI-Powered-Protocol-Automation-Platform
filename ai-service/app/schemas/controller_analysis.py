@@ -7,7 +7,7 @@ class AIEndpointAnalysis(BaseModel):
     request_type: str | None = None
     response_type: str | None = None
     service_class: str | None = None
-    service_model : str | None = None
+    service_method : str | None = None
     description: str | None = None
 
 class AIControllerAnalysis(BaseModel):
