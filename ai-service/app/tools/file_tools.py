@@ -36,3 +36,37 @@ class FileTools:
             return True
         except ValueError:
             return False
+
+
+    def search_files(self, query:str) -> list[str]:
+
+        matches = []
+
+        for path in self.project_root.rglob("*"):
+            if not path.is_file():
+                continue
+            if query.lower() in path.name.lower():
+
+                relative_path = path.relative_to(self.project_root)
+                matches.append(
+                    relative_path.as_posix()
+                )
+        return matches
+    
+    def search_code(self, query: str) -> list[str]:
+        matches = []
+
+        for path in self.project_root.rglob("*"):
+            if not path.is_file():
+                continue
+
+            try:
+                content = path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+
+            if query.lower() in content.lower():
+                relative_path = path.relative_to(self.project_root)
+                matches.append(relative_path.as_posix())
+
+        return matches
