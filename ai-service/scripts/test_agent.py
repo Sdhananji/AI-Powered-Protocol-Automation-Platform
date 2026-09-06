@@ -6,51 +6,64 @@ from app.agents.codebase_agent import CodebaseAgent
 PROJECT_ROOT = Path(__file__).resolve().parent.parent / "sample-data"
 
 agent = CodebaseAgent(str(PROJECT_ROOT))
-
 result = agent.run(
     """
     Analyze NostroAccountControllerCore.java and trace
-    the dependencies that are actually supported by the
-    available source files.
+    the dependencies needed to understand its API behavior.
 
-    Follow this process:
+    Investigation process:
 
     1. Find and read the controller.
-    2. Identify the service interface and service methods
-       used by the controller.
-    3. Find the service implementation if it exists.
-    4. Read the relevant service implementation.
-    5. Identify the model/entity classes directly referenced
-       by the controller or service.
-    6. Find and read those model/entity files if they exist.
+    2. Identify the service interface and methods used.
+    3. Find and read the service implementation.
+    4. Identify the handler, validation, model/entity,
+       repository/DAO, and columns classes directly referenced
+       by the relevant service methods.
+    5. Find and read those files when they exist.
 
-    Tool usage rules:
+    Tool rules:
 
     - Use search_files when you know a class or file name.
-    - Use search_code when you need to find an exact class,
-      method, interface, or implementation reference.
-    - Use read_file when you have found a relevant file.
-    - Do not search for generic terms such as "service",
-      "model", "Entity", or "M98".
-    - Do not repeatedly search for the same information.
-    - Do not guess file names or dependencies.
-    - If a required file cannot be found, clearly report
-      that it was not found and continue with the evidence
-      that is available.
-    - Stop investigating when the relevant dependency
-      information has been collected.
+    - Use search_code when you need to locate a class,
+      method, interface implementation, or code reference.
+    - Use read_file only after finding a relevant file.
+    - Search for exact class or method names.
+    - Do not search generic terms such as "service",
+      "model", "Entity", "M98", or "handler".
+    - Do not repeat an identical search.
+    - If an exact dependency cannot be found after searching
+      by its class name and code reference, mark it as
+      "not found" and continue.
+    - Do not guess alternative filenames.
+    - Do not invent dependencies or file paths.
+    - Stop once the relevant dependency chain has been
+      investigated or the available evidence is exhausted.
     - Do not modify any files.
 
-    Return:
+    Focus on dependencies that are actually relevant to the
+    controller's endpoint operations.
 
-    1. Controller
-    2. Endpoints
-    3. Service dependencies
-    4. Service implementation
-    5. Model/entity dependencies
-    6. Dependency chain
-    7. Files that could not be found
+    At the end, summarize:
+    - Controller
+    - Endpoints
+    - Service interface
+    - Service implementation
+    - Handler dependencies
+    - Validation dependencies
+    - Model/entity dependencies
+    - Columns/mapping dependencies
+    - Files not found
+    - Dependency chain
     """
 )
+
 print("\n=== AGENT RESULT ===\n")
-print(result)
+print(result["answer"])
+
+print("\n=== AGENT EVIDENCE ===\n")
+
+for item in result["evidence"]:
+    print(f"Tool: {item['tool']}")
+    print(f"Arguments: {item['arguments']}")
+    print(f"Result: {item['result']}")
+    print("-" * 60)
